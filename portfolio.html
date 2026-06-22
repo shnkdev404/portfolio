@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shshank Kumar — Developer & Robotics Engineer</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+
+        /* ── Floating nav buttons ── */
+        .floating-btn { transition: width 0.35s ease; }
+        .floating-btn:hover { width: 110px; }
+        .fab-label {
+            opacity: 0; transform: translateX(10px);
+            transition: opacity 0.2s ease, transform 0.35s ease;
+            white-space: nowrap;
+        }
+        .floating-btn:hover .fab-label { opacity: 1; transform: translateX(0); }
+
+        /* ── Scroll reveal ── */
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── Cursor blink ── */
+        @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+        .cursor { animation: blink 1s step-end infinite; }
+
+        /* ── Infinite scroll strip ── */
+        @keyframes scroll-left {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .strip-track { animation: scroll-left 28s linear infinite; }
+        .strip-track:hover { animation-play-state: paused; }
+
+        /* ── Project card ── */
+        .proj-card { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+        .proj-card:hover { transform: translateY(-5px); }
+
+        /* ── Browser chrome mockup ── */
+        .browser-chrome {
+            border-radius: 10px 10px 0 0;
+            background: #1e1e2e;
+            padding: 10px 14px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .browser-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        /* ── Nav link ── */
+        .nav-link { @apply relative flex items-center text-gray-300 text-sm font-medium transition-colors duration-200; }
+        .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:#34D399; transition: width 0.25s ease; }
+        .nav-link:hover, .nav-link.active { @apply text-[#34D399]; }
+        .nav-link:hover::after, .nav-link.active::after { width:100%; }
+
+        /* ── Service card ── */
+        .service-card { transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+        .service-card:hover { transform: translateY(-3px); }
+
+        /* ── Form input ── */
+        .form-input {
+            @apply w-full bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-700
+                   rounded-xl px-4 py-3 text-sm text-gray-900 dark:text-white
+                   focus:outline-none focus:ring-2 focus:ring-[#34D399] focus:border-transparent
+                   transition-all placeholder-gray-400;
+        }
+
+        /* ── Award card ── */
+        .award-card { transition: transform 0.2s ease; }
+        .award-card:hover { transform: scale(1.02); }
+
+        @layer components {
+            .section-label { @apply font-[Space_Mono] text-xs tracking-[0.25em] uppercase text-[#34D399] mb-3; }
+            .section-heading { @apply text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white leading-tight; }
+        }
+    </style>
+</head>
+
+<body class="p-0 m-0 font-[Inter,sans-serif] bg-white dark:bg-[#0a0a0a] text-gray-900 dark:text-white transition-colors duration-300 selection:bg-[#34D399] selection:text-black">
+
+    <!-- Matrix background -->
+    <canvas id="text-slider-bg" class="fixed inset-0 -z-10 w-full h-full opacity-25 dark:opacity-40 transition-opacity duration-300"></canvas>
+
+    <!-- ═══════════════════════════════════════ NAV ═══════════════════════════════════════ -->
+    <nav class="sticky top-0 z-50 w-full bg-white/80 dark:bg-[#0a0a0a]/85 backdrop-blur-xl border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="flex justify-between items-center h-[60px]">
+                <a href="#home" class="font-[Space_Mono] text-base font-bold tracking-widest text-gray-900 dark:text-white">
+                    SK<span class="text-[#34D399]">.</span>
+                </a>
+                <ul class="hidden sm:flex items-center gap-8 m-0 p-0 list-none">
+                    <li><a href="#home"         class="nav-link active">Home</a></li>
+                    <li><a href="#projects"     class="nav-link">Projects</a></li>
+                    <li><a href="#achievements" class="nav-link">Awards</a></li>
+                    <li><a href="#contact"      class="nav-link">Contact</a></li>
+                </ul>
+                <button id="theme-toggle" class="w-9 h-9 rounded-full flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-[#34D399] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all cursor-pointer">
+                    <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+                    <svg id="icon-sun"  xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-9H21M3 12H2m15.36-6.36l-.71.71M6.34 17.66l-.71.71M17.66 17.66l.71.71M6.34 6.34l.71.71M12 5a7 7 0 100 14A7 7 0 0012 5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════ FLOATING BTNS ═══════════════════════════════ -->
+    <div class="fixed bottom-4 right-4 flex flex-col items-end gap-2 z-50">
+        <a href="#home"         class="floating-btn h-10 w-10 bg-amber-100   rounded-full flex items-center justify-end pr-3 overflow-hidden cursor-pointer shadow-lg no-underline"><span class="fab-label text-black text-xs font-semibold">Home</span></a>
+        <a href="#projects"     class="floating-btn h-10 w-10 bg-violet-400  rounded-full flex items-center justify-end pr-3 overflow-hidden cursor-pointer shadow-lg no-underline"><span class="fab-label text-black text-xs font-semibold">Work</span></a>
+        <a href="#achievements" class="floating-btn h-10 w-10 bg-yellow-400  rounded-full flex items-center justify-end pr-3 overflow-hidden cursor-pointer shadow-lg no-underline"><span class="fab-label text-black text-xs font-semibold">Awards</span></a>
+        <a href="#contact"      class="floating-btn h-10 w-10 bg-[#34D399]  rounded-full flex items-center justify-end pr-3 overflow-hidden cursor-pointer shadow-lg no-underline"><span class="fab-label text-black text-xs font-semibold">Contact</span></a>
+    </div>
+
+    <!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+    <section id="home" class="min-h-[calc(100vh-60px)] flex items-center px-5 sm:px-8 max-w-6xl mx-auto">
+        <div class="reveal w-full py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <!-- Left: text -->
+            <div>
+                <p class="section-label">Hello, world 👋</p>
+                <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-3">Hi, I'm Shshank Kumar</p>
+                <h1 class="font-[Space_Mono] text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[1.05] mb-5 text-gray-900 dark:text-white">
+                    Developer<br>&amp; Robotics<br><span class="text-[#34D399]">Engineer<span class="cursor">_</span></span>
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 text-sm font-[Space_Mono] mb-6">
+                    B.Tech IT · Army Institute of Technology, Pune
+                </p>
+                <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed max-w-md mb-8">
+                    I bridge software and hardware — building full-stack platforms, flood prediction models, autonomous micromouse bots, and swarm drone systems.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#projects" class="px-5 py-2.5 bg-[#34D399] text-black text-sm font-semibold rounded-full hover:bg-green-300 transition-colors">See my work</a>
+                    <a href="https://github.com/shnkdev404" target="_blank" class="flex items-center gap-2 px-5 py-2.5 border border-gray-300 dark:border-gray-600 text-sm font-semibold rounded-full hover:border-[#34D399] hover:text-[#34D399] transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.38 7.86 10.9.57.1.78-.25.78-.55v-2.1c-3.19.69-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.53-2.55-.29-5.23-1.27-5.23-5.67 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.17a10.9 10.9 0 012.87-.39c.97 0 1.95.13 2.87.39 2.18-1.48 3.14-1.17 3.14-1.17.63 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.07 0 4.41-2.68 5.38-5.24 5.66.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.79.55C20.71 21.38 24 17.08 24 12c0-6.27-5.23-11.5-12-11.5z"/></svg>
+                        GitHub ↗
+                    </a>
+                    <a href="https://linkedin.com/in/shshank-kumar-a639b1373" target="_blank" class="flex items-center gap-2 px-5 py-2.5 border border-gray-300 dark:border-gray-600 text-sm font-semibold rounded-full hover:border-blue-400 hover:text-blue-400 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+                        LinkedIn ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: terminal card -->
+            <div class="hidden lg:block">
+                <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-2xl">
+                    <div class="browser-chrome">
+                        <span class="browser-dot bg-red-400"></span>
+                        <span class="browser-dot bg-yellow-400"></span>
+                        <span class="browser-dot bg-green-400"></span>
+                        <span class="ml-3 text-[11px] text-gray-500 font-[Space_Mono]">~/shshank/whoami</span>
+                    </div>
+                    <div class="bg-[#0d1117] p-6 font-[Space_Mono] text-sm leading-7">
+                        <p class="text-gray-500"># whoami</p>
+                        <p class="text-[#34D399]">Shshank Kumar</p>
+                        <br>
+                        <p class="text-gray-500"># role</p>
+                        <p class="text-white">Full Stack Dev + Hardware Engineer</p>
+                        <br>
+                        <p class="text-gray-500"># education</p>
+                        <p class="text-violet-400">AIT Pune · B.Tech IT · 2nd Year</p>
+                        <br>
+                        <p class="text-gray-500"># currently_building</p>
+                        <p class="text-amber-400">ZenGrip Micromouse Bot 🤖</p>
+                        <p class="text-amber-400">AI Fintech Platform 💸</p>
+                        <br>
+                        <p class="text-gray-500"># status</p>
+                        <p><span class="inline-block w-2 h-2 rounded-full bg-[#34D399] mr-2 animate-pulse"></span><span class="text-[#34D399]">Open to collaborate</span></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ TECH STRIP ══════════════════════════════════ -->
+    <div class="w-full overflow-hidden border-y border-gray-100 dark:border-gray-800 py-4 bg-gray-50/60 dark:bg-[#0d0d0d]/60 backdrop-blur-sm">
+        <div class="strip-track flex gap-8 w-max">
+            <!-- repeated twice for seamless loop -->
+            <div class="flex gap-8 items-center shrink-0">
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚡</span> Next.js</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚛</span> React</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🟢</span> Node.js</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔷</span> TypeScript</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🎨</span> Tailwind CSS</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔥</span> Firebase</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🤖</span> Arduino</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔌</span> ESP32</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🫐</span> Raspberry Pi</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚙️</span> STM32</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🗺️</span> QGIS</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🐙</span> Git</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">▲</span> Vercel</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">©️</span> C / C++</span>
+                <span class="mx-6 text-gray-300 dark:text-gray-700">✦</span>
+            </div>
+            <!-- duplicate for seamless -->
+            <div class="flex gap-8 items-center shrink-0" aria-hidden="true">
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚡</span> Next.js</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚛</span> React</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🟢</span> Node.js</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔷</span> TypeScript</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🎨</span> Tailwind CSS</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔥</span> Firebase</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🤖</span> Arduino</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🔌</span> ESP32</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🫐</span> Raspberry Pi</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">⚙️</span> STM32</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🗺️</span> QGIS</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">🐙</span> Git</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">▲</span> Vercel</span>
+                <span class="text-gray-300 dark:text-gray-700">·</span>
+                <span class="flex items-center gap-2 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 whitespace-nowrap"><span class="text-base">©️</span> C / C++</span>
+                <span class="mx-6 text-gray-300 dark:text-gray-700">✦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ WHAT I DO ══════════════════════════════════ -->
+    <section class="py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+        <div class="reveal">
+            <p class="section-label">Capabilities</p>
+            <h2 class="section-heading mb-12">What I do</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                <div class="service-card border border-gray-200 dark:border-gray-800 rounded-2xl p-6 hover:border-[#34D399] dark:hover:border-[#34D399] hover:bg-[#34D399]/[0.03]">
+                    <div class="text-2xl mb-4">🌐</div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Full-Stack Web</h3>
+                    <ul class="text-sm text-gray-500 dark:text-gray-400 space-y-1">
+                        <li>· Single Page Applications</li>
+                        <li>· Next.js &amp; React platforms</li>
+                        <li>· Firebase / Vercel backend</li>
+                        <li>· Blockchain-secured payments</li>
+                    </ul>
+                </div>
+
+                <div class="service-card border border-gray-200 dark:border-gray-800 rounded-2xl p-6 hover:border-violet-400 dark:hover:border-violet-400 hover:bg-violet-400/[0.03]">
+                    <div class="text-2xl mb-4">🤖</div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Embedded &amp; Robotics</h3>
+                    <ul class="text-sm text-gray-500 dark:text-gray-400 space-y-1">
+                        <li>· Arduino / STM32 / ESP32</li>
+                        <li>· PID control &amp; sensor fusion</li>
+                        <li>· Autonomous maze-solving bots</li>
+                        <li>· Swarm drone coordination</li>
+                    </ul>
+                </div>
+
+                <div class="service-card border border-gray-200 dark:border-gray-800 rounded-2xl p-6 hover:border-amber-400 dark:hover:border-amber-400 hover:bg-amber-400/[0.03]">
+                    <div class="text-2xl mb-4">🗺️</div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">GIS &amp; Data Modelling</h3>
+                    <ul class="text-sm text-gray-500 dark:text-gray-400 space-y-1">
+                        <li>· QGIS hydrological analysis</li>
+                        <li>· Flood path prediction models</li>
+                        <li>· Tactical GIS mapping</li>
+                        <li>· Spatial data visualisation</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ PROJECTS ════════════════════════════════════ -->
+    <section id="projects" class="py-24 px-5 sm:px-8 max-w-6xl mx-auto border-t border-gray-100 dark:border-gray-800">
+        <div class="reveal">
+            <p class="section-label">Selected work</p>
+            <h2 class="section-heading mb-3">My projects</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mb-12 max-w-lg">A mix of real-world problems, competition builds, and experiments at the edge of software and hardware.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+
+                <!-- Flood Mapping -->
+                <div class="proj-card rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-[#34D399]/10 hover:shadow-xl hover:border-[#34D399]/40">
+                    <div class="browser-chrome">
+                        <span class="browser-dot bg-red-400"></span>
+                        <span class="browser-dot bg-yellow-400"></span>
+                        <span class="browser-dot bg-green-400"></span>
+                        <span class="ml-3 text-[11px] text-gray-400 font-[Space_Mono] flex-1 truncate">flood-mapping · github.com/shnkdev404</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-950 to-slate-900 h-28 flex items-center justify-center text-5xl">🌊</div>
+                    <div class="p-5 bg-white dark:bg-[#111]">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Flood Mapping &amp; Prediction</h3>
+                            <a href="https://github.com/shnkdev404/flood-mapping" target="_blank" class="text-gray-400 hover:text-[#34D399] text-xs font-[Space_Mono] ml-2 shrink-0 transition-colors">GitHub ↗</a>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">Hydrological model predicting river flood paths using QGIS spatial analysis and tactical GIS mapping — built for real disaster-preparedness use.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">QGIS</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">Python</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">GIS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZenGrip -->
+                <div class="proj-card rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-violet-400/10 hover:shadow-xl hover:border-violet-400/40">
+                    <div class="browser-chrome">
+                        <span class="browser-dot bg-red-400"></span>
+                        <span class="browser-dot bg-yellow-400"></span>
+                        <span class="browser-dot bg-green-400"></span>
+                        <span class="ml-3 text-[11px] text-gray-400 font-[Space_Mono]">ZenGrip · competitive robotics</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-violet-950 to-slate-900 h-28 flex items-center justify-center text-5xl">🤖</div>
+                    <div class="p-5 bg-white dark:bg-[#111]">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">ZenGrip — Micromouse Bot</h3>
+                            <span class="text-violet-400 text-xs font-[Space_Mono] ml-2 shrink-0">Robotics</span>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">Autonomous maze-solving robot with Flood Fill path planning and PID-tuned motor control. Built for competitive robotics with sub-millimetre precision.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-300 rounded-md">C++</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-300 rounded-md">STM32</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">Flood Fill</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">PID</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fintech -->
+                <div class="proj-card rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-[#34D399]/10 hover:shadow-xl hover:border-[#34D399]/40">
+                    <div class="browser-chrome">
+                        <span class="browser-dot bg-red-400"></span>
+                        <span class="browser-dot bg-yellow-400"></span>
+                        <span class="browser-dot bg-green-400"></span>
+                        <span class="ml-3 text-[11px] text-gray-400 font-[Space_Mono]">fintech-platform · Next.js + Firebase</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-emerald-950 to-slate-900 h-28 flex items-center justify-center text-5xl">💸</div>
+                    <div class="p-5 bg-white dark:bg-[#111]">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">AI-Driven Fintech Platform</h3>
+                            <span class="text-[#34D399] text-xs font-[Space_Mono] ml-2 shrink-0">Web + AI</span>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">Full-stack fintech app with AI insights and blockchain-secured payments. Real-time data sync via Firebase, deployed on Vercel.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-[#34D399]/10 text-[#34D399] rounded-md">Next.js</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-[#34D399]/10 text-[#34D399] rounded-md">Firebase</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">Blockchain</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Swarm Drones -->
+                <div class="proj-card rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-amber-400/10 hover:shadow-xl hover:border-amber-400/40">
+                    <div class="browser-chrome">
+                        <span class="browser-dot bg-red-400"></span>
+                        <span class="browser-dot bg-yellow-400"></span>
+                        <span class="browser-dot bg-green-400"></span>
+                        <span class="ml-3 text-[11px] text-gray-400 font-[Space_Mono]">swarm-drones · embedded systems</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-amber-950 to-slate-900 h-28 flex items-center justify-center text-5xl">🚁</div>
+                    <div class="p-5 bg-white dark:bg-[#111]">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Swarm Drone System</h3>
+                            <span class="text-amber-400 text-xs font-[Space_Mono] ml-2 shrink-0">Embedded</span>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">Coordinated multi-drone system with sensor fusion and real-time inter-drone communication. LiDAR-based autonomous mapping.</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-300 rounded-md">ESP32</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-300 rounded-md">Raspberry Pi</span>
+                            <span class="px-2 py-0.5 text-[11px] font-[Space_Mono] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md">LiDAR</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-6">
+                <a href="https://github.com/shnkdev404" target="_blank" class="flex items-center justify-center gap-2 w-full py-4 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 text-sm font-[Space_Mono] text-gray-500 dark:text-gray-400 hover:border-[#34D399] hover:text-[#34D399] transition-colors">
+                    🐙 &nbsp;More projects on GitHub ↗
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ ACHIEVEMENTS ════════════════════════════════ -->
+    <section id="achievements" class="py-24 px-5 sm:px-8 max-w-6xl mx-auto border-t border-gray-100 dark:border-gray-800">
+        <div class="reveal">
+            <p class="section-label">Recognition</p>
+            <h2 class="section-heading mb-12">Hackathons &amp; Awards</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                <div class="award-card relative overflow-hidden rounded-2xl border border-yellow-200 dark:border-yellow-800/40 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/10 dark:to-amber-900/10 p-6">
+                    <div class="absolute -top-4 -right-4 text-7xl opacity-10 select-none">🏆</div>
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-3xl">🏆</span>
+                        <span class="px-2.5 py-0.5 text-[10px] font-[Space_Mono] font-bold bg-yellow-400/20 text-yellow-700 dark:text-yellow-400 rounded-full border border-yellow-400/30 uppercase tracking-widest">Winner</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">BitByBit Hackathon</h3>
+                    <p class="text-sm font-[Space_Mono] text-yellow-600 dark:text-yellow-400 mb-3">IIT Roorkee</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">First place at BitByBit hosted at IIT Roorkee, competing against top teams from colleges across India.</p>
+                </div>
+
+                <div class="award-card relative overflow-hidden rounded-2xl border border-violet-200 dark:border-violet-800/40 bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-900/10 dark:to-purple-900/10 p-6">
+                    <div class="absolute -top-4 -right-4 text-7xl opacity-10 select-none">🥈</div>
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-3xl">🥈</span>
+                        <span class="px-2.5 py-0.5 text-[10px] font-[Space_Mono] font-bold bg-violet-400/20 text-violet-700 dark:text-violet-300 rounded-full border border-violet-400/30 uppercase tracking-widest">Finalist</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Avishkar Tournament</h3>
+                    <p class="text-sm font-[Space_Mono] text-violet-500 dark:text-violet-400 mb-3">SPPU University</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Reached the finals of Avishkar — Savitribai Phule Pune University's prestigious inter-college research and innovation competition.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ CONTACT ═════════════════════════════════════ -->
+    <section id="contact" class="py-24 px-5 sm:px-8 max-w-6xl mx-auto border-t border-gray-100 dark:border-gray-800">
+        <div class="reveal grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+
+            <!-- Left -->
+            <div>
+                <p class="section-label">Let's talk</p>
+                <h2 class="section-heading mb-4">Get in touch</h2>
+                <p class="text-gray-500 dark:text-gray-400 leading-relaxed mb-8 max-w-md">
+                    Have a project in mind, want to collaborate on robotics or open-source, or just want to say hi? Feel free to reach out.
+                </p>
+                <div class="space-y-4">
+                    <a href="mailto:kumarshshank75@gmail.com" class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400 hover:text-[#34D399] transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-base shrink-0">✉️</span>
+                        kumarshshank75@gmail.com
+                    </a>
+                    <div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
+                        <span class="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-base shrink-0">📍</span>
+                        Pune, Maharashtra, India
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-8">
+                    <a href="https://github.com/shnkdev404" target="_blank" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-[#34D399] hover:text-black transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.38 7.86 10.9.57.1.78-.25.78-.55v-2.1c-3.19.69-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.53-2.55-.29-5.23-1.27-5.23-5.67 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.17a10.9 10.9 0 012.87-.39c.97 0 1.95.13 2.87.39 2.18-1.48 3.14-1.17 3.14-1.17.63 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.07 0 4.41-2.68 5.38-5.24 5.66.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.79.55C20.71 21.38 24 17.08 24 12c0-6.27-5.23-11.5-12-11.5z"/></svg>
+                    </a>
+                    <a href="https://linkedin.com/in/shshank-kumar-a639b1373" target="_blank" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-blue-500 hover:text-white transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+                    </a>
+                    <a href="https://instagram.com/_mobile.pixels_" target="_blank" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-pink-500 hover:text-white transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: contact form -->
+            <div class="bg-gray-50 dark:bg-[#111] border border-gray-200 dark:border-gray-800 rounded-2xl p-7">
+                <div id="form-success" class="hidden text-center py-8">
+                    <div class="text-4xl mb-3">✅</div>
+                    <p class="font-semibold text-gray-900 dark:text-white mb-1">Message sent!</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Thanks for reaching out — I'll get back to you soon.</p>
+                </div>
+                <div id="form-body">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-5">Send a message</h3>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Name</label>
+                                <input id="f-name" type="text" placeholder="Your name" class="form-input">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Email</label>
+                                <input id="f-email" type="email" placeholder="your@email.com" class="form-input">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Subject</label>
+                            <input id="f-subject" type="text" placeholder="Project idea, collab, etc." class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Message</label>
+                            <textarea id="f-message" rows="4" placeholder="Tell me what you're thinking..." class="form-input resize-none"></textarea>
+                        </div>
+                        <p id="form-error" class="hidden text-xs text-red-500">Please fill in all fields before sending.</p>
+                        <button id="form-submit" class="w-full py-3 bg-[#34D399] text-black font-semibold rounded-xl text-sm hover:bg-green-300 transition-colors cursor-pointer">
+                            Send message →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ FOOTER ══════════════════════════════════════ -->
+    <footer class="py-8 px-5 border-t border-gray-100 dark:border-gray-800">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-xs text-gray-400 font-[Space_Mono]">Shshank Kumar · AIT Pune · IT · <span class="text-[#34D399]">2025</span></p>
+            <p class="text-xs text-gray-500 dark:text-gray-600">Built with HTML, Tailwind &amp; the matrix rain 🟢</p>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════ SCRIPTS ═════════════════════════════════════ -->
+    <script>
+        // ─── Active nav on scroll ──────────────────────────────────
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section[id]');
+        const sectionObs = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    const match = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+                    if (match) match.classList.add('active');
+                }
+            });
+        }, { threshold: 0.35 });
+        sections.forEach(s => sectionObs.observe(s));
+
+        // ─── Scroll reveal ─────────────────────────────────────────
+        const revealObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+        // ─── Contact form ──────────────────────────────────────────
+        document.getElementById('form-submit').addEventListener('click', () => {
+            const name    = document.getElementById('f-name').value.trim();
+            const email   = document.getElementById('f-email').value.trim();
+            const subject = document.getElementById('f-subject').value.trim();
+            const message = document.getElementById('f-message').value.trim();
+            const err     = document.getElementById('form-error');
+            if (!name || !email || !subject || !message) { err.classList.remove('hidden'); return; }
+            err.classList.add('hidden');
+            // Opens mailto as fallback (works without a backend)
+            const mailto = `mailto:kumarshshank75@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+            window.location.href = mailto;
+            document.getElementById('form-body').classList.add('hidden');
+            document.getElementById('form-success').classList.remove('hidden');
+        });
+
+        // ─── Theme Toggle Logic ────────────────────────────────────
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            syncThemeIcons();
+        }
+        function syncThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+        }
+        function setupThemeToggle() {
+            const btn = document.getElementById('theme-toggle');
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const isDarkMode = document.documentElement.classList.contains('dark');
+                if (isDarkMode) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+                syncThemeIcons();
+            });
+        }
+        initTheme();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupThemeToggle);
+        } else {
+            setupThemeToggle();
+        }
+
+        // ─── Background Sliding Text Animation Logic ───────────────
+        const canvas = document.getElementById('text-slider-bg');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+{}[]|;:,.<>?/~`=-'.split('');
+        const fontSize = 16;
+        const columns = Math.floor(canvas.width / fontSize) + 1;
+        const drops = [];
+        for (let x = 0; x < columns; x++) { drops[x] = Math.random() * canvas.height; }
+
+        // Original terminal colors from your first image
+        const colors = ['#8b5cf6', '#a78bfa', '#64748b', '#cbd5e1', '#4c1d95', '#334155'];
+
+        function drawBackground() {
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) { drops[i] = 0; }
+                drops[i]++;
+            }
+        }
+        setInterval(drawBackground, 35);
+    </script>
+</body>
+</html>
